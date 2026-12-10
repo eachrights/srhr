@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" sizes="16x16" href="img/favicon-16.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="stylesheet" href="css/base.css">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css"/>
 <style>
 .intro-band{background:var(--white);padding:32px 48px;border-bottom:1px solid var(--rule);}
 .intro-band p{width:100%;max-width:none;font-size:16px;color:var(--ink-mid);line-height:1.8;}
@@ -144,7 +144,7 @@
   Supported by <a href="#">Amplify Change</a> · Three-Year SRHR Advocacy Project (2024–2027)
 </footer>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="vendor/leaflet/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
 <script src="data/counties.js"></script>
 <script src="data/budget.js"></script>
@@ -265,21 +265,16 @@ NATIONAL_POLICIES.forEach((p,i) => {
 });
 
 // Leaflet map with GeoJSON polygons
-// Kenya only: no tile layer, just the national outline and our four counties
-const map = L.map('landing-map', {scrollWheelZoom:false, zoomSnap:0.1, zoomControl:true});
-map.setView([0.2, 37.9], 6);
-map.createPane('outline').style.zIndex = 350; // always below the counties
-fetch('data/kenya.geojson')
-  .then(r=>r.json())
-  .then(kenya => {
-    const outline = L.geoJSON(kenya, {pane:'outline', interactive:false,
-      style:{fillColor:'#fff', fillOpacity:1, color:'#174F30', weight:2},
-      attribution:'Outline: Natural Earth'}).addTo(map);
-    const bounds = outline.getBounds();
-    map.fitBounds(bounds, {padding:[12,12]});
-    map.setMinZoom(map.getZoom());
-    map.setMaxBounds(bounds.pad(0.5));
-  });
+// Street map framed on Kenya, with our four counties shaded
+const KENYA_BOUNDS = L.latLngBounds([-4.75, 33.9], [5.05, 41.95]);
+const map = L.map('landing-map', {scrollWheelZoom:false, zoomControl:true, zoomSnap:0.1,
+  maxBounds:KENYA_BOUNDS.pad(0.25), maxBoundsViscosity:1.0});
+map.fitBounds(KENYA_BOUNDS);
+map.setMinZoom(map.getZoom());
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  attribution:'© <a href="https://openstreetmap.org">OpenStreetMap</a> contributors',
+  maxZoom:18
+}).addTo(map);
 
 const countyDataMap = {};
 COUNTIES.forEach(c => { countyDataMap[c.id] = c; });
@@ -288,21 +283,14 @@ fetch('data/counties.geojson')
   .then(r=>r.json())
   .then(geojson => {
     L.geoJSON(geojson, {
-      style: feat => {
-        const c = countyDataMap[feat.properties.id];
-        return { fillColor: c?.color||'#174F30', fillOpacity:0.75, color:'#fff', weight:1 };
-      },
+      style: feat => ({ fillColor: countyDataMap[feat.properties.id]?.color||'#174F30', fillOpacity:0.5, color:'#fff', weight:2 }),
       onEachFeature: (feat, layer) => {
         const c = countyDataMap[feat.properties.id];
         if(!c) return;
-        // Permanent name label beside each county
-        const side = {'homa-bay':'top', 'migori':'bottom', 'kilifi':'right', 'kwale':'left'}[c.id] || 'right';
-        L.tooltip({permanent:true, direction:side})
-          .setLatLng(layer.getBounds().getCenter()).setContent(esc(c.name)).addTo(map);
         layer.bindTooltip(`<strong>${esc(c.name)}</strong><br>${esc(c.hero_stat.label)}: <b>${esc(c.hero_stat.value)}</b>`, {sticky:true});
         layer.on('click', () => window.location='county.html?id='+c.id);
-        layer.on('mouseover', function(){ this.setStyle({fillOpacity:0.95, weight:3}); });
-        layer.on('mouseout', function(){ this.setStyle({fillOpacity:0.75, weight:1}); });
+        layer.on('mouseover', function(){ this.setStyle({fillOpacity:0.75, weight:3}); });
+        layer.on('mouseout', function(){ this.setStyle({fillOpacity:0.5, weight:2}); });
       }
     }).addTo(map);
   });
