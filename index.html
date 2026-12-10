@@ -18,6 +18,25 @@
 .section-white{background:var(--white);}
 .section-gold{background:var(--lime-lt);}
 .section-green{background:var(--green-lt);}
+/* Budget snapshot (home) */
+.bh-lede{font-size:15px;color:var(--ink-mid);line-height:1.65;max-width:78ch;margin:0 0 18px;}
+.bh-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;}
+.bh-card{display:flex;flex-direction:column;background:var(--white);border-radius:8px;box-shadow:var(--shadow);overflow:hidden;text-decoration:none;color:inherit;border-top:10px solid var(--c);transition:transform .2s,box-shadow .2s;}
+.bh-card:hover{transform:translateY(-2px);box-shadow:0 4px 18px rgba(0,0,0,.14);text-decoration:none;}
+.bh-body{padding:18px 20px;flex:1;}
+.bh-county{font-family:'Source Serif 4',serif;font-size:17px;font-weight:600;color:var(--ink);}
+.bh-k{font-size:12px;color:var(--ink-lt);line-height:1.35;margin:2px 0 10px;}
+.bh-v{font-family:'Source Serif 4',serif;font-size:34px;font-weight:600;color:var(--green-dk);line-height:1.05;}
+.bh-v small{font-family:'Source Sans 3',sans-serif;font-size:12px;font-weight:400;color:var(--ink-lt);margin-left:4px;}
+.bh-track{height:6px;background:var(--rule);border-radius:3px;margin:12px 0 8px;overflow:hidden;}
+.bh-track i{display:block;height:100%;background:var(--c);}
+.bh-chip{display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;border-radius:10px;}
+.bh-srhr{font-size:13px;color:var(--ink-mid);line-height:1.5;margin-top:12px;padding-top:10px;border-top:1px solid var(--rule);}
+.bh-srhr strong{color:var(--ink);}
+.bh-foot{padding:12px 20px;background:var(--paper);display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--ink-lt);}
+.bh-foot .arrow{color:var(--green);font-weight:700;}
+.bh-note{margin-top:16px;font-size:13px;color:var(--ink-mid);line-height:1.6;max-width:78ch;}
+@media (max-width:720px){.bh-v{font-size:30px;}}
 .map-legend{display:flex;flex-wrap:wrap;gap:16px;margin-top:12px;}
 .legend-item{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-mid);}
 .legend-dot{width:16px;height:16px;border-radius:3px;flex-shrink:0;}
@@ -32,6 +51,7 @@
   </div>
   <div class="nav-links">
     <a href="index.html" class="active">Counties</a>
+    <a href="#budget">Budget</a>
     <a href="#national-policies">National Policies</a>
     <a href="resources.html">Resources</a>
   </div>
@@ -55,6 +75,17 @@
 <div class="intro-band">
   <p>The EACHRights SRHR Advocacy Knowledge Management Dashboard is a centralized platform that tracks advocacy progress on priority <span class="highlight">Sexual and Reproductive Health and Rights (SRHR)</span> legal and policy initiatives across <span class="highlight">Homa Bay, Migori, Kilifi, and Kwale</span> under the Amplify Change-funded project, <em>"Taking on the Legal and Policy Advocacy Challenge: Promoting Synergies Among SRHR Social Movements in Kenya."</em> Updated quarterly using data submitted by EACHRights Programme and MEL teams, the dashboard provides real-time insights into advocacy activities, policy and legislative milestones, implementation progress, stakeholder engagement, and county advocacy performance. It also serves as a repository of ready-to-print advocacy materials and knowledge products for use by EACHRights, partners, and government stakeholders to support coordinated, evidence-informed advocacy.</p>
   <div class="county-index" id="county-index"></div>
+</div>
+
+<!-- BUDGET (leads the page content, ahead of county profiles and policies) -->
+<div class="section section-gold" id="budget">
+  <div class="section-hd">
+    <h2>County Health Budgets</h2>
+    <span class="meta">KSh million · latest figure on record per county</span>
+  </div>
+  <p class="bh-lede">What each target county has set aside for health, taken from county budget documents. Select a county to see every budget line, where it comes from and how well it is confirmed.</p>
+  <div class="bh-grid" id="budget-cards"><p style="font-size:14px;color:var(--ink-lt);">Loading budget figures…</p></div>
+  <p class="bh-note">Fiscal years and what each figure covers differ between counties (the label on each card says what is included), so read the figures for scale rather than as a ranking. The status shows whether the figure has been matched to its source document.</p>
 </div>
 
 <!-- COUNTY CARDS -->
@@ -112,6 +143,69 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
 <script src="data/counties.js"></script>
+<script src="data/budget.js"></script>
+<script>
+// Budget snapshot: latest county health figure, SRHR line and status for each county
+(async function(){
+  const wrap = document.getElementById('budget-cards');
+  const ST = {
+    ok:        {t:'Consistent',       bg:'#32A03722', ink:'#174F30'},
+    check:     {t:'Needs check',      bg:'#F2781C22', ink:'#A84A06'},
+    secondary: {t:'Secondary source', bg:'#8a8a9926', ink:'#4f4f5e'}
+  };
+  const n1 = v => Number(v).toLocaleString('en-KE',{maximumFractionDigits:1,minimumFractionDigits:0});
+
+  // Live sheet first (same switch as the county pages), built-in data as fallback
+  let rows = null;
+  if (window.BUDGET_SHEET_CSV && typeof Papa !== 'undefined') {
+    try {
+      const ctl = new AbortController(); const t = setTimeout(()=>ctl.abort(), 5000);
+      const r = await fetch(window.BUDGET_SHEET_CSV, {signal:ctl.signal}); clearTimeout(t);
+      if (r.ok) rows = Papa.parse(await r.text(), {header:true, skipEmptyLines:true}).data;
+    } catch(e) { rows = null; }
+  }
+
+  const items = COUNTIES.map(c => {
+    let D = null;
+    if (rows) { try { D = buildBudgetFromRows(rows, c.id); } catch(e) { D = null; } }
+    D = D || (window.BUDGET_DATA||{})[c.id];
+    if (!D) return {c, none:true};
+    const byId = Object.fromEntries(D.lines.map(l=>[l.id,l]));
+    const latest = (D.latest.ids||[]).map(i=>byId[i]).filter(Boolean);
+    if (!latest.length) return {c, none:true};
+    const val = latest.reduce((s,l)=>s+l.total,0);
+    const worst = latest.some(l=>l.conf==='secondary') ? 'secondary' : latest.some(l=>l.conf==='check') ? 'check' : 'ok';
+    const sr = D.lines.find(l=>l.role==='srhr');
+    let share = '';
+    if (sr && D.srhr_share && byId[D.srhr_share.num] && byId[D.srhr_share.den]) {
+      const a = byId[D.srhr_share.num], b = byId[D.srhr_share.den];
+      if (a.fy === b.fy) share = ' That is ' + (a.total/b.total*100).toFixed(2) + '% of the county health total for the same year.';
+    }
+    return {c, val, fy:latest[0].fy, label:D.latest.label, worst, sr, share};
+  });
+
+  const max = Math.max(...items.filter(i=>!i.none).map(i=>i.val), 1);
+  wrap.innerHTML = items.map(i => {
+    const href = 'county.html?id=' + encodeURIComponent(i.c.id);
+    if (i.none) return `<a class="bh-card" href="${href}" style="--c:${esc(i.c.color)}"><div class="bh-body"><div class="bh-county">${esc(i.c.name)}</div><div class="bh-k">No budget lines captured yet</div></div><div class="bh-foot"><span>County budget</span><span class="arrow">→</span></div></a>`;
+    const st = ST[i.worst];
+    const srhr = i.sr
+      ? `<strong>SRHR line:</strong> ${esc(i.sr.label)}, KSh ${n1(i.sr.total)} million (${esc(i.sr.fy)}).${esc(i.share)}`
+      : 'No SRHR-specific line captured yet.';
+    return `<a class="bh-card" href="${href}" style="--c:${esc(i.c.color)}">
+      <div class="bh-body">
+        <div class="bh-county">${esc(i.c.name)}</div>
+        <div class="bh-k">${esc(i.label)} · ${esc(i.fy)}</div>
+        <div class="bh-v">${n1(i.val)}<small>KSh million</small></div>
+        <div class="bh-track" role="img" aria-label="${esc(i.c.name)}: ${n1(i.val)} million shillings, ${n1(i.val/max*100)}% of the largest county figure shown"><i style="width:${i.val/max*100}%"></i></div>
+        <span class="bh-chip" style="background:${st.bg};color:${st.ink}">${st.t}</span>
+        <div class="bh-srhr">${srhr}</div>
+      </div>
+      <div class="bh-foot"><span>Full budget analysis</span><span class="arrow">→</span></div>
+    </a>`;
+  }).join('');
+})();
+</script>
 <script>
 document.getElementById('hero-tagline').textContent = SITE.tagline;
 document.getElementById('project-period').textContent = SITE.project_period;

@@ -310,8 +310,9 @@ function buildBudgetFromRows(objs, id) {
   sec.className = 'section';
   sec.id = 'budget-analysis';
   sec.style.padding = '0 0 28px';
+  // Budget leads: place it directly above the first section (Policy & Legal Environment)
   const firstSection = main.querySelector('.section');
-  if (firstSection && firstSection.nextSibling) main.insertBefore(sec, firstSection.nextSibling); else main.appendChild(sec);
+  if (firstSection) main.insertBefore(sec, firstSection); else main.appendChild(sec);
   sec.innerHTML = '<div class="section-hd"><h2>Budget Analysis</h2></div><p style="font-size:14px;color:var(--ink-lt);">Loading budget figures…</p>';
 
   // --- Data: live Google Sheet (published CSV) first, built-in data above as fallback ---
