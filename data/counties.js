@@ -390,7 +390,9 @@ async function fetchWithTimeout(url, ms) {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), ms);
   try {
-    return await fetch(url, { signal: ctrl.signal });
+    const res = await fetch(url, { signal: ctrl.signal });
+    const body = await res.text();
+    return { text: async () => body };
   } finally {
     clearTimeout(t);
   }
@@ -401,9 +403,17 @@ window.SHEET_DATA = { policies: {}, updates: {}, advocacy: {} };
 window.SHEET_STATUS = { policies: 'pending', updates: 'pending', advocacy: 'pending' }; // 'pending' | 'ok' | 'error'
 
 window.loadGoogleSheetsData = async function() {
+  // Request all three tabs at once, so the wait is the slowest one, not the sum
+  const requests = {};
+  Object.entries(GS_DEFAULTS).forEach(([tab, url]) => {
+    if (!url.startsWith('http')) return;
+    requests[tab] = fetchWithTimeout(url, 5000);
+    requests[tab].catch(() => {}); // failures are handled per tab below
+  });
+
   // ── POLICIES ── (Papa Parse handles quoting/escaping correctly; header:true reads by column name)
   try {
-    const res = await fetchWithTimeout(GS_DEFAULTS.policies, 5000);
+    const res = await requests.policies;
     const text = await res.text();
     const parsed = Papa.parse(text.trim(), { header: true, skipEmptyLines: true });
     parsed.data.forEach(row => {
@@ -430,7 +440,7 @@ window.loadGoogleSheetsData = async function() {
 
   // ── UPDATES ── (fed by the public Google Form; county comes through as a label, mapped to id)
   try {
-    const res2 = await fetchWithTimeout(GS_DEFAULTS.updates, 5000);
+    const res2 = await requests.updates;
     const text2 = await res2.text();
     const parsed2 = Papa.parse(text2.trim(), { header: true, skipEmptyLines: true });
     const updatesHeaderMap = buildHeaderKeyMap(parsed2.meta.fields);
@@ -472,7 +482,7 @@ window.loadGoogleSheetsData = async function() {
   // ── ADVOCACY SCORECARD ── (trusted staff edit directly, like Policies)
   if (GS_DEFAULTS.advocacy.startsWith('http')) {
     try {
-      const res3 = await fetchWithTimeout(GS_DEFAULTS.advocacy, 5000);
+      const res3 = await requests.advocacy;
       const text3 = await res3.text();
       const parsed3 = Papa.parse(text3.trim(), { header: true, skipEmptyLines: true });
       parsed3.data.forEach(row => {

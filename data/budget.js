@@ -15,7 +15,7 @@ window.BUDGET_DATA = {
   srhr_share: { num: 'hb4', den: 'hb3' },
   trend_note: '',
   lines: [
-    { id:'hb1', fy:'FY2021/22', label:'Health Services', rec:2685.37, dev:0, total:2685.37, role:'headline', conf:'check',
+    { id:'hb1', fy:'FY2021/22', label:'Health Services', rec:2685.367926, dev:0, total:2685.367926, role:'headline', conf:'check',
       note:'Reported as KSh 2,685,367,926. No page number given. Development shown as 0, which may mean "not split" rather than "none".',
       source:'Homa Bay County Government', locator:'County website > Resources', url:'https://homabay.go.ke/download/county-budget-mwananchi-edition-2023-2024' },
     { id:'hb2', fy:'FY2023/24', label:'Public Health & Medical Services', rec:2595, dev:310, total:2905, role:'headline', conf:'check',
@@ -158,7 +158,7 @@ function buildBudgetFromRows(objs, id) {
       [rec, dev, total] = [rec, dev, total].map(v => v != null && v >= 1e5 ? v / 1e6 : v); converted = true;
     }
     if (rec != null && dev != null && total != null && rec + dev > 0 && Math.abs(rec + dev - total) > 1) {   // zeros mean "not split", so only compare real splits
-      why.push('the Amount column shows ' + total.toLocaleString('en-KE', { maximumFractionDigits: 1 }) + ' but recurrent + development is ' + (rec + dev).toLocaleString('en-KE', { maximumFractionDigits: 1 }) + ', so the sum was used');
+      why.push('the Amount column shows ' + Math.round(total * 1e6).toLocaleString('en-KE') + ' but recurrent + development is ' + Math.round((rec + dev) * 1e6).toLocaleString('en-KE') + ', so the sum was used');
       total = rec + dev;
     } else if (total == null && (rec != null || dev != null)) total = (rec || 0) + (dev || 0);
     if (total == null) return;
@@ -227,7 +227,7 @@ function buildBudgetFromRows(objs, id) {
 
   const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const U = u => (typeof u === 'string' && /^https?:\/\//i.test(u)) ? u : null;
-  const n1 = v => v == null ? '—' : Number(v).toLocaleString('en-KE', { maximumFractionDigits: 1, minimumFractionDigits: 0 });
+  const n1 = v => v == null ? '—' : Math.round(Number(v)*1e6).toLocaleString('en-KE'); // data is in KSh million, shown in full shillings
   const startYear = fy => parseInt((fy.match(/\d{4}/) || [0])[0], 10);
   const fyLabel = y => 'FY' + y + '/' + String(y + 1).slice(-2);
   const county = id.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
@@ -357,7 +357,7 @@ function buildBudgetFromRows(objs, id) {
       const a = byId[D.srhr_share.num], b = byId[D.srhr_share.den];
       if (a.fy === b.fy) share = ` That is ${(a.total / b.total * 100).toFixed(2)}% of the county health total for the same year.`;
     }
-    k2 = `<div class="ba-card"><div class="k">${E(s.label)} · ${E(s.fy)}</div><div class="v">${n1(s.total)}<small>KSh M</small></div><div class="s">The line closest to SRHR in the budget documents.${E(share)}</div></div>`;
+    k2 = `<div class="ba-card"><div class="k">${E(s.label)} · ${E(s.fy)}</div><div class="v">${n1(s.total)}<small>KSh</small></div><div class="s">The line closest to SRHR in the budget documents.${E(share)}</div></div>`;
   } else {
     k2 = `<div class="ba-card muted"><div class="k">SRHR-specific line</div><div class="v">Not captured yet</div><div class="s">No reproductive or maternal health line has been recorded for this county.</div></div>`;
   }
@@ -388,8 +388,8 @@ function buildBudgetFromRows(objs, id) {
       return `<div class="ba-col"><div class="val">${n1(o.total)}</div><div class="ba-stack" style="height:${h}px;--c:${ST[o.conf].c}">${devPct ? `<i class="dev" style="height:${devPct}%"></i>` : ''}</div></div>`;
     }).join('');
     const xl = all.map(y => `<div>${fyLabel(y)}${byYear[y] ? '' : '<small>no figure</small>'}</div>`).join('');
-    const desc = all.map(y => fyLabel(y) + ': ' + (byYear[y] ? n1(byYear[y].total) + ' million shillings' : 'no figure')).join('; ');
-    chart = `<h3>County health allocation by year</h3><p class="cap">KSh million. Bars start at zero. A dashed space means we have no figure for that year, not that the budget was zero.</p>
+    const desc = all.map(y => fyLabel(y) + ': ' + (byYear[y] ? n1(byYear[y].total) + ' shillings' : 'no figure')).join('; ');
+    chart = `<h3>County health allocation by year</h3><p class="cap">KSh. Bars start at zero. A dashed space means we have no figure for that year, not that the budget was zero.</p>
       <div class="ba-cols" role="img" aria-label="${E(desc)}">${cols}</div><div class="ba-xlab">${xl}</div>`;
   } else {
     const rows = [...counted].sort((a, b) => startYear(b.fy) - startYear(a.fy) || b.total - a.total);
@@ -400,7 +400,7 @@ function buildBudgetFromRows(objs, id) {
       return `<div class="ba-row"><div class="ba-rl">${E(l.label)}<small>${E(l.fy)}</small></div>
         <div class="ba-track"><div class="ba-stack h" style="width:${w}%;--c:${ST[l.conf].c}">${inner}</div></div><div class="ba-rv">${n1(l.total)}</div></div>`;
     }).join('');
-    chart = `<h3>Budget lines on record</h3><p class="cap">KSh million, newest year first. These lines come from different documents and years, so read them for scale, not as a trend.</p><div class="ba-rows">${bars}</div>`;
+    chart = `<h3>Budget lines on record</h3><p class="cap">KSh, newest year first. These lines come from different documents and years, so read them for scale, not as a trend.</p><div class="ba-rows">${bars}</div>`;
   }
   const key = ['ok', 'check', 'secondary'].filter(k => tally[k]).map(k => `<span><b style="background:${ST[k].c}"></b>${ST[k].t}</span>`).join('')
     + (anySplit ? '<span><b style="background:#999"></b>Solid = recurrent</span><span><b style="background:#ccc"></b>Lighter = development</span>' : '');
@@ -423,12 +423,12 @@ function buildBudgetFromRows(objs, id) {
   const verify = D.verify.map(v => `<li>${E(v)}</li>`).join('');
 
   sec.innerHTML = `
-    <div class="section-hd"><h2>Budget Analysis</h2><span class="meta">${n} budget lines · KSh million</span></div>
-    <p class="ba-lede">${E(county)}'s most recent health allocation on record is <strong>KSh ${n1(latestVal)} million</strong> (${E(latestFy)}). ${tally.ok} of ${n} budget lines match their source; ${n - tally.ok} still ${n - tally.ok === 1 ? 'needs' : 'need'} confirming before the figures are quoted.</p>
+    <div class="section-hd"><h2>Budget Analysis</h2><span class="meta">${n} budget lines · KSh</span></div>
+    <p class="ba-lede">${E(county)}'s most recent health allocation on record is <strong>KSh ${n1(latestVal)}</strong> (${E(latestFy)}). ${tally.ok} of ${n} budget lines match their source; ${n - tally.ok} still ${n - tally.ok === 1 ? 'needs' : 'need'} confirming before the figures are quoted.</p>
     <div class="ba-meter" role="img" aria-label="${tally.ok} of ${n} lines consistent">${meter}</div>
     <div class="ba-legend">${legend}</div>
     <div class="ba-top">
-      <div class="ba-card hero"><div class="k">${E(D.latest.label)} · ${E(latestFy)}</div><div class="v">${n1(latestVal)}<small>KSh million</small></div>
+      <div class="ba-card hero"><div class="k">${E(D.latest.label)} · ${E(latestFy)}</div><div class="v">${n1(latestVal)}<small>KSh</small></div>
         <div class="s"><span class="ba-chip" style="background:rgba(255,255,255,.16);color:#fff">${ST[worst].t}</span>${worst === 'ok' ? 'Figure and source agree.' : 'Confirm the source before quoting.'}</div></div>
       ${k2}${k3}
     </div>

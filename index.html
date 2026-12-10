@@ -85,7 +85,7 @@
 <div class="section section-gold" id="budget">
   <div class="section-hd">
     <h2>County Health Budgets</h2>
-    <span class="meta">KSh million · latest figure on record per county</span>
+    <span class="meta">KSh · latest figure on record per county</span>
   </div>
   <p class="bh-lede">What each target county has set aside for health, taken from county budget documents. Select a county to see every budget line, where it comes from and how well it is confirmed.</p>
   <div class="bh-grid" id="budget-cards"><p style="font-size:14px;color:var(--ink-lt);">Loading budget figures…</p></div>
@@ -157,7 +157,7 @@
     check:     {t:'Needs check',      bg:'#F2781C22', ink:'#A84A06'},
     secondary: {t:'Secondary source', bg:'#8a8a9926', ink:'#4f4f5e'}
   };
-  const n1 = v => Number(v).toLocaleString('en-KE',{maximumFractionDigits:1,minimumFractionDigits:0});
+  const n1 = v => Math.round(Number(v)*1e6).toLocaleString('en-KE');
 
   // Live sheet first (same switch as the county pages), built-in data as fallback
   let rows = null;
@@ -194,14 +194,14 @@
     if (i.none) return `<a class="bh-card" href="${href}" style="--c:${esc(i.c.color)}"><div class="bh-body"><div class="bh-county">${esc(i.c.name)}</div><div class="bh-k">No budget lines captured yet</div></div><div class="bh-foot"><span>County budget</span><span class="arrow">→</span></div></a>`;
     const st = ST[i.worst];
     const srhr = i.sr
-      ? `<strong>SRHR line:</strong> ${esc(i.sr.label)}, KSh ${n1(i.sr.total)} million (${esc(i.sr.fy)}).${esc(i.share)}`
+      ? `<strong>SRHR line:</strong> ${esc(i.sr.label)}, KSh ${n1(i.sr.total)} (${esc(i.sr.fy)}).${esc(i.share)}`
       : 'No SRHR-specific line captured yet.';
     return `<a class="bh-card" href="${href}" style="--c:${esc(i.c.color)}">
       <div class="bh-body">
         <div class="bh-county">${esc(i.c.name)}</div>
         <div class="bh-k">${esc(i.label)} · ${esc(i.fy)}</div>
-        <div class="bh-v">${n1(i.val)}<small>KSh million</small></div>
-        <div class="bh-track" role="img" aria-label="${esc(i.c.name)}: ${n1(i.val)} million shillings, ${n1(i.val/max*100)}% of the largest county figure shown"><i style="width:${i.val/max*100}%"></i></div>
+        <div class="bh-v">${n1(i.val)}<small>KSh</small></div>
+        <div class="bh-track" role="img" aria-label="${esc(i.c.name)}: ${n1(i.val)} shillings, ${Math.round(i.val/max*100)}% of the largest county figure shown"><i style="width:${i.val/max*100}%"></i></div>
         <span class="bh-chip" style="background:${st.bg};color:${st.ink}">${st.t}</span>
         <div class="bh-srhr">${srhr}</div>
       </div>
