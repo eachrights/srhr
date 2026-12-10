@@ -4,6 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>EACHRights SRHR Advocacy Portal — Kenya</title>
+<link rel="icon" href="img/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="img/favicon-16.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 <style>
@@ -46,8 +50,8 @@
 
 <nav class="top-nav">
   <div class="nav-brand" onclick="window.scrollTo(0,0)">
-    <div class="logo-dot">ER</div>
-    <span>EACHRights SRHR Portal</span>
+    <img class="nav-logo" src="img/eachrights-logo.png" alt="EACHRights: The East African Centre for Human Rights">
+    <span>SRHR Portal</span>
   </div>
   <div class="nav-links">
     <a href="index.html" class="active">Counties</a>
@@ -261,7 +265,10 @@ NATIONAL_POLICIES.forEach((p,i) => {
 });
 
 // Leaflet map with GeoJSON polygons
-const map = L.map('landing-map', {scrollWheelZoom:false, zoomControl:true}).setView([-1.8, 37.8], 6);
+// Focus on Kenya: fit to its bounding box and keep panning close to the country
+const KENYA_BOUNDS = L.latLngBounds([-4.9, 33.8], [5.2, 42.1]);
+const map = L.map('landing-map', {scrollWheelZoom:false, zoomControl:true, maxBounds:KENYA_BOUNDS.pad(0.25), maxBoundsViscosity:1.0, minZoom:5});
+map.fitBounds(KENYA_BOUNDS);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
   attribution:'© <a href="https://openstreetmap.org">OpenStreetMap</a> contributors',
   maxZoom:18
