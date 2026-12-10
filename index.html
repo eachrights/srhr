@@ -265,14 +265,21 @@ NATIONAL_POLICIES.forEach((p,i) => {
 });
 
 // Leaflet map with GeoJSON polygons
-// Focus on Kenya: fit to its bounding box and keep panning close to the country
-const KENYA_BOUNDS = L.latLngBounds([-4.9, 33.8], [5.2, 42.1]);
-const map = L.map('landing-map', {scrollWheelZoom:false, zoomControl:true, maxBounds:KENYA_BOUNDS.pad(0.25), maxBoundsViscosity:1.0, minZoom:5});
-map.fitBounds(KENYA_BOUNDS);
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-  attribution:'© <a href="https://openstreetmap.org">OpenStreetMap</a> contributors',
-  maxZoom:18
-}).addTo(map);
+// Kenya only: no tile layer, just the national outline and our four counties
+const map = L.map('landing-map', {scrollWheelZoom:false, zoomSnap:0.1, zoomControl:true});
+map.setView([0.2, 37.9], 6);
+map.createPane('outline').style.zIndex = 350; // always below the counties
+fetch('data/kenya.geojson')
+  .then(r=>r.json())
+  .then(kenya => {
+    const outline = L.geoJSON(kenya, {pane:'outline', interactive:false,
+      style:{fillColor:'#fff', fillOpacity:1, color:'#174F30', weight:2},
+      attribution:'Outline: Natural Earth'}).addTo(map);
+    const bounds = outline.getBounds();
+    map.fitBounds(bounds, {padding:[12,12]});
+    map.setMinZoom(map.getZoom());
+    map.setMaxBounds(bounds.pad(0.5));
+  });
 
 const countyDataMap = {};
 COUNTIES.forEach(c => { countyDataMap[c.id] = c; });
@@ -283,15 +290,19 @@ fetch('data/counties.geojson')
     L.geoJSON(geojson, {
       style: feat => {
         const c = countyDataMap[feat.properties.id];
-        return { fillColor: c?.color||'#174F30', fillOpacity:0.45, color:'#fff', weight:2 };
+        return { fillColor: c?.color||'#174F30', fillOpacity:0.75, color:'#fff', weight:1 };
       },
       onEachFeature: (feat, layer) => {
         const c = countyDataMap[feat.properties.id];
         if(!c) return;
+        // Permanent name label beside each county
+        const side = {'homa-bay':'top', 'migori':'bottom', 'kilifi':'right', 'kwale':'left'}[c.id] || 'right';
+        L.tooltip({permanent:true, direction:side})
+          .setLatLng(layer.getBounds().getCenter()).setContent(esc(c.name)).addTo(map);
         layer.bindTooltip(`<strong>${esc(c.name)}</strong><br>${esc(c.hero_stat.label)}: <b>${esc(c.hero_stat.value)}</b>`, {sticky:true});
         layer.on('click', () => window.location='county.html?id='+c.id);
-        layer.on('mouseover', function(){ this.setStyle({fillOpacity:0.75, weight:3}); });
-        layer.on('mouseout', function(){ this.setStyle({fillOpacity:0.45, weight:2}); });
+        layer.on('mouseover', function(){ this.setStyle({fillOpacity:0.95, weight:3}); });
+        layer.on('mouseout', function(){ this.setStyle({fillOpacity:0.75, weight:1}); });
       }
     }).addTo(map);
   });

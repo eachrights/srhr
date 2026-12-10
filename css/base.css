@@ -80,7 +80,7 @@ img{max-width:100%;}
 
 /* ── MAP CONTAINER ── */
 .map-wrap{background:var(--white);border-radius:8px;box-shadow:var(--shadow);overflow:hidden;margin-bottom:24px;}
-.map-wrap #landing-map{height:540px;width:100%;}
+.map-wrap #landing-map{height:540px;width:100%;background:#eef3f0;}
 
 /* ── NATIONAL POLICIES TABLE ── */
 .policy-table{width:100%;border-collapse:collapse;font-size:13px;}
