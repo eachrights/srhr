@@ -159,3 +159,7 @@ footer a{color:var(--lime);}
   .chart{padding:18px;}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto;}}
+/* full shilling figures */
+.kpi .kpi-v{font-size:21px;overflow-wrap:anywhere;}
+.kpi .kpi-v small{display:block;margin:0;}
+.bar-wrap .bar-val,.div-track b{font-size:11px;white-space:nowrap;}

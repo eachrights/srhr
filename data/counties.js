@@ -68,7 +68,7 @@ window.COUNTIES = [
       { label: "Maternal Mortality", value: "516/100k", benchmark: "355 national avg", status: "above" },
       { label: "Under-5 Mortality", value: "61/1,000", benchmark: "41 national avg", status: "above" },
       { label: "HIV Prevalence", value: "~20%", benchmark: "5.6% national avg", status: "above" },
-      { label: "SRHR Budget FY24/25", value: "KShs 117.4M", benchmark: "5.1% of health budget", status: "neutral" },
+      { label: "SRHR Budget FY24/25", value: "KShs 117,400,000", benchmark: "5.1% of health budget", status: "neutral" },
       { label: "Active CSOs", value: "~25", benchmark: "", status: "neutral" }
     ],
     overview: "Homa Bay County in the Nyanza region faces significant SRHR challenges, including the highest maternal mortality rate among the four target counties. With 9 sub-counties and 40 wards, the county has ~25 active CSOs working on SRHR advocacy. A dedicated county SRHR policy framework remains the top advocacy priority.",

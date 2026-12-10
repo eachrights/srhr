@@ -19,7 +19,7 @@ window.BUDGET_DATA = {
       note:'Reported as KSh 2,685,367,926. No page number given. Development shown as 0, which may mean "not split" rather than "none".',
       source:'Homa Bay County Government', locator:'County website > Resources', url:'https://homabay.go.ke/download/county-budget-mwananchi-edition-2023-2024' },
     { id:'hb2', fy:'FY2023/24', label:'Public Health & Medical Services', rec:2595, dev:310, total:2905, role:'headline', conf:'check',
-      note:'Sheet labelled this FY2024/25, but the source and notes are the FY2023/24 Mwananchi booklet, so it is shown as FY2023/24. Sheet total (56,695) was a typo; 2,595 + 310 = 2,905. The note also says "about KSh 3.1B" (development ~0.6B), which does not match 310.',
+      note:'Sheet labelled this FY2024/25, but the source and notes are the FY2023/24 Mwananchi booklet, so it is shown as FY2023/24. Sheet total (KSh 56,695,000,000) was a typo; 2,595,000,000 + 310,000,000 = 2,905,000,000. The note also says "about KSh 3,100,000,000" (development ~600,000,000), which does not match 310,000,000.',
       source:'Homa Bay County, FY2023/24 Approved Budget (Mwananchi Edition), p. 5', locator:'Downloads > "County Budget Mwananchi Edition 2023-2024", p. 5 (Departmental Allocations table)', url:'https://homabay.go.ke/download/county-budget-mwananchi-edition-2023-2024' },
     { id:'hb3', fy:'FY2025/26', label:'Department of Health – total', rec:3649.503913, dev:null, total:3649.503913, role:'headline', conf:'secondary',
       note:'Reported as KSh 3,649,503,913 from a Facebook post. Confirm against the approved budget document.',
@@ -30,7 +30,7 @@ window.BUDGET_DATA = {
   ],
   verify: [
     'Find the FY2025/26 approved budget PDF and replace the Facebook figure for the Department of Health.',
-    'Check p. 5 of the FY2023/24 booklet: is development KSh 310M or about KSh 600M?',
+    'Check p. 5 of the FY2023/24 booklet: is development KSh 310,000,000 or about KSh 600,000,000?',
     'Add FY2022/23 and FY2024/25 health totals so the trend has no gaps.',
     'Confirm the HIV/AIDS advocacy line is in the FY2025/26 document, not the FY2023/24 booklet.'
   ]
@@ -42,10 +42,10 @@ window.BUDGET_DATA = {
   trend_note: 'Only one county health total (FY2026/27) is on record, so there is nothing to compare it with yet.',
   lines: [
     { id:'mg1', fy:'FY2025/26', label:'Maternal & Reproductive Health services (SP8)', rec:31, dev:0, total:31, role:'srhr', conf:'ok',
-      note:'Entered in the sheet as KSh 31,000,000; converted to KSh million.',
+      note:'Entered in the sheet as KSh 31,000,000; shown in full shillings.',
       source:'Migori County Government budget', locator:'p. 86, sector / sub-programme column, SP8', url:'https://migoriassembly.go.ke/' },
     { id:'mg2', fy:'FY2026/27', label:'Health (Medical Services & Public Health)', rec:null, dev:null, total:2720, role:'headline', conf:'secondary',
-      note:'Reported as 8.5% of the county budget, which implies a total county budget of about KSh 32 billion.',
+      note:'Reported as 8.5% of the county budget, which implies a total county budget of about KSh 32,000,000,000.',
       source:'Migori County Assembly (Facebook)', locator:'Social media post; no page number', url:null },
     { id:'mg3', fy:'FY2026/27', label:'Medical Services', rec:null, dev:null, total:1062.97537, role:'component', conf:'ok',
       note:'Programme-based budget figure. Recurrent/development split not given.',
@@ -58,7 +58,7 @@ window.BUDGET_DATA = {
       source:'Migori PBB FY2026/27', locator:'p. 84', url:null }
   ],
   verify: [
-    'The KSh 2,720M health figure comes from a Facebook post. Medical Services (1,063) plus Planning & Admin (669) is 1,732, so the PBB and the post cover different scopes. Confirm which one is the full health department.',
+    'The KSh 2,720,000,000 health figure comes from a Facebook post. Medical Services (1,063,000,000) plus Planning & Admin (669,300,000) is 1,732,300,000, so the PBB and the post cover different scopes. Confirm which one is the full health department.',
     'Check whether "Health Services & Sanitation" is a genuine separate line or a repeat of Medical Services.',
     'Add FY2025/26 and earlier health totals to allow a trend.'
   ]
@@ -73,19 +73,19 @@ window.BUDGET_DATA = {
       note:'Recurrent only; development spending is not included. The linked document is the FY2025/26 CFSP/PBB, so the year may be off by one.',
       source:'County Government of Kilifi', locator:'County website; no page number', url:'https://kilifiassembly.go.ke/images/KCPBB%20FY%202025-2026-ADOPTED%20AT%20CEC%20LEVEL.pdf' },
     { id:'kf2', fy:'FY2024/25', label:'National conditional grant – Community Health Promoters', rec:null, dev:null, total:90.95, role:'grant', conf:'check',
-      note:'National grant. Unclear whether it is already inside the 3,210 figure.',
+      note:'National grant. Unclear whether it is already inside the 3,210,000,000 figure.',
       source:'County Government of Kilifi', locator:'County website; no page number', url:'https://kilifiassembly.go.ke/images/KCPBB%20FY%202025-2026-ADOPTED%20AT%20CEC%20LEVEL.pdf' },
     { id:'kf3', fy:'FY2024/25', label:'National conditional grant – Primary Healthcare', rec:null, dev:null, total:16.09, role:'grant', conf:'check',
-      note:'National grant. Unclear whether it is already inside the 3,210 figure.',
+      note:'National grant. Unclear whether it is already inside the 3,210,000,000 figure.',
       source:'County Government of Kilifi', locator:'County website; no page number', url:'https://kilifiassembly.go.ke/images/KCPBB%20FY%202025-2026-ADOPTED%20AT%20CEC%20LEVEL.pdf' },
     { id:'kf4', fy:'FY2026/27', label:'Health – operations & maintenance resources', rec:null, dev:null, total:967.51, role:'component', conf:'check',
       note:'The source does not state the fiscal year; it was taken from the CFSP 2026. Covers operations & maintenance only.',
       source:'Kilifi CFSP 2026 (CFSP-2026-Submitted-To-County-Assembly.pdf)', locator:'p. 3', url:null }
   ],
   verify: [
-    'Confirm the fiscal year of the 3,210 figure and of the 967.51 figure.',
+    'Confirm the fiscal year of the 3,210,000,000 figure and of the 967,510,000 figure.',
     'Find development spending for health so the full health allocation can be shown.',
-    'Check whether the two national grants sit inside or on top of the 3,210 figure.',
+    'Check whether the two national grants sit inside or on top of the 3,210,000,000 figure.',
     'No reproductive or maternal health line has been captured for Kilifi yet.'
   ]
 },
@@ -96,18 +96,18 @@ window.BUDGET_DATA = {
   trend_note: 'The FY2021/22 figure is a whole-department total, while FY2026/27 shows two programmes only, so they are not comparable.',
   lines: [
     { id:'kw1', fy:'FY2021/22', label:'Medical & Public Health Services', rec:null, dev:0, total:3631, role:'headline', conf:'check',
-      note:'The sheet shows 3,631 but the note says KSh 3,613,000,000. One of them has swapped digits. Page not given.',
+      note:'The sheet shows 3,631,000,000 but the note says KSh 3,613,000,000. One of them has swapped digits. Page not given.',
       source:'Kwale CIDP 2023-2027 / Office of the Controller of Budget', locator:'Page not given', url:'https://kwale.go.ke/' },
     { id:'kw2', fy:'FY2026/27', label:'Curative & Reproductive Health Services', rec:1508.759306, dev:678.954337, total:2187.713643, role:'srhr', conf:'check',
-      note:'Total corrected: the sheet repeated 578.4 from the next row. Recurrent + development = 2,187.7. This programme combines curative care and reproductive health, so the SRHR portion cannot be separated.',
+      note:'Total corrected: the sheet repeated 578,400,000 from the next row. Recurrent + development = 2,187,700,000. This programme combines curative care and reproductive health, so the SRHR portion cannot be separated.',
       source:'Kwale approved budget estimates FY2026/27', locator:'p. 5 (COUNTY-APPROVED-BUDGET-ESTIMATES-FY2026-2027-II.pdf)', url:null },
     { id:'kw3', fy:'FY2026/27', label:'Promotive & Preventive Health Services', rec:268.281828, dev:310.136260, total:578.418088, role:'component', conf:'ok',
       note:'Recurrent + development matches the total.',
       source:'Kwale approved budget estimates FY2026/27', locator:'p. 5 (COUNTY-APPROVED-BUDGET-ESTIMATES-FY2026-2027-II.pdf)', url:null }
   ],
   verify: [
-    'Decide between 3,631 and 3,613 for FY2021/22 and find the page.',
-    'Check p. 5 of the FY2026/27 estimates to confirm the Curative & Reproductive total of 2,187.7.',
+    'Decide between 3,631,000,000 and 3,613,000,000 for FY2021/22 and find the page.',
+    'Check p. 5 of the FY2026/27 estimates to confirm the Curative & Reproductive total of 2,187,700,000.',
     'Find the full Department of Health total for FY2026/27 so it can be compared with FY2021/22.',
     'Look for a sub-line for family planning / maternal health within Curative & Reproductive.'
   ]
